@@ -1,80 +1,108 @@
 blueprint:
   name: Anker Solix - Smart Multi-Strategy EMS (15-Min Synchronized)
-  description: "Advanced EMS for Anker Solarbank 3. Supports Target Time (Dynamic or Continuous Block) and Fixed Price Cap strategies, fully synchronized with Tibber's 15-min slots, with smart dynamic status notifications."
+  description: Advanced EMS for Anker Solarbank 3. Supports Target Time (Dynamic or
+    Continuous Block) and Fixed Price Cap strategies, fully synchronized with Tibber's
+    15-min slots, with smart dynamic status notifications.
   domain: automation
   input:
     solarbank_mode_select:
       name: Solarbank Usage Mode Select
       selector:
         entity:
-          domain: [select]
+          domain:
+          - select
+          reorder: false
+          multiple: false
     default_smart_mode:
       name: Default Smart Mode Option
       description: Normal everyday mode to restore when grid charging is inactive.
       selector:
         select:
           options:
-            - label: "Smart"
-              value: "smart"
-            - label: "Self consumption"
-              value: "smartmeter"
-            - label: "Custom"
-              value: "manual"
-            - label: "Time slot"
-              value: "time_slot"
+          - label: Smart
+            value: smart
+          - label: Self consumption
+            value: smartmeter
+          - label: Custom
+            value: manual
+          - label: Time slot
+            value: time_slot
+          custom_value: false
+          sort: false
+          multiple: false
     grid_charging_switch:
       name: Solarbank Backup Option Switch (AC Charging)
       selector:
         entity:
-          domain: [switch]
+          domain:
+          - switch
+          reorder: false
+          multiple: false
     ac_power_limit_number:
       name: Solarbank AC Input Limit (W)
       selector:
-        entity: {}
+        entity:
+          reorder: false
+          multiple: false
     battery_capacity_sensor:
       name: Solarbank Battery Capacity (Wh) Sensor
       selector:
-        entity: {}
+        entity:
+          reorder: false
+          multiple: false
     battery_soc_sensor:
       name: Battery State of Charge (SoC) Sensor
       selector:
         entity:
-          domain: [sensor]
-          device_class: battery
+          domain:
+          - sensor
+          device_class:
+          - battery
+          reorder: false
+          multiple: false
     optimization_strategy:
       name: Optimization Strategy
-      default: "target_time"
+      default: target_time
       selector:
         select:
           options:
-            - label: "Target Completion Time"
-              value: "target_time"
-            - label: "Price Cap / Threshold"
-              value: "price_cap"
+          - label: Target Completion Time
+            value: target_time
+          - label: Price Cap / Threshold
+            value: price_cap
+          custom_value: false
+          sort: false
+          multiple: false
     charging_profile:
       name: Charging Profile (Only for Target Time)
-      default: "dynamic"
+      default: dynamic
       selector:
         select:
           options:
-            - label: "Dynamic / Split (Cheapest slots distributed)"
-              value: "dynamic"
-            - label: "Continuous / Block (Cheapest consecutive block)"
-              value: "continuous"
+          - label: Dynamic / Split (Cheapest slots distributed)
+            value: dynamic
+          - label: Continuous / Block (Cheapest consecutive block)
+            value: continuous
+          custom_value: false
+          sort: false
+          multiple: false
     fixed_price_cap:
       name: Price Cap Threshold (EUR/kWh)
-      description: Only active under Price Cap Strategy. Charge if current price is below this threshold.
+      description: Only active under Price Cap Strategy. Charge if current price is
+        below this threshold.
       default: 0.25
       selector:
         number:
           min: 0.0
           max: 1.0
           step: 0.01
-          unit_of_measurement: "€"
+          unit_of_measurement: €
           mode: box
     ignore_target_time_in_price_cap:
       name: Ignore Target Time in Price Cap Mode
-      description: If enabled, Run Once will NOT turn off the automation at the target time while in Price Cap mode. It will keep running across days until Target SoC is fully reached.
+      description: If enabled, Run Once will NOT turn off the automation at the target
+        time while in Price Cap mode. It will keep running across days until Target
+        SoC is fully reached.
       default: false
       selector:
         boolean: {}
@@ -83,47 +111,56 @@ blueprint:
       default: 50
       selector:
         number:
-          min: 10
-          max: 100
-          step: 5
-          unit_of_measurement: "%"
+          min: 10.0
+          max: 100.0
+          step: 5.0
+          unit_of_measurement: '%'
           mode: slider
     target_completion_time:
       name: Target Completion Time
-      default: "06:00:00"
+      default: 06:00:00
       selector:
         time: {}
     execution_mode:
       name: Run Mode
-      default: "always"
+      default: always
       selector:
         select:
           options:
-            - label: "Run Always"
-              value: "always"
-            - label: "Run Once"
-              value: "once"
+          - label: Run Always
+            value: always
+          - label: Run Once
+            value: once
+          custom_value: false
+          sort: false
+          multiple: false
     notify_device:
       name: Notification Device (Optional)
-      description: Select the mobile device to receive event push notifications. Leave empty to disable notifications.
+      description: Select the mobile device to receive event push notifications. Leave
+        empty to disable notifications.
       default: none
       selector:
         device:
           integration: mobile_app
+          multiple: false
     notification_events:
       name: Notification Events
-      description: Select which events should trigger a push notification on your phone.
+      description: Select which events should trigger a push notification on your
+        phone.
       default: []
       selector:
         select:
           multiple: true
           options:
-            - label: "Grid Charging Started"
-              value: "on_charge_start"
-            - label: "Target SoC Reached"
-              value: "on_target_reached"
-            - label: "Target Completion Time Passed"
-              value: "on_target_time_passed"
+          - label: Grid Charging Started
+            value: on_charge_start
+          - label: Target SoC Reached
+            value: on_target_reached
+          - label: Target Completion Time Passed
+            value: on_target_time_passed
+          custom_value: false
+          sort: false
+  source_url: https://github.com/Bonbon604/anker-solix-tibber-ems/blob/main/anker_solix_tibber_ems.yaml
 mode: single
 max_exceeded: silent
 variables:
@@ -154,62 +191,52 @@ trigger:
 action:
 - service: tibber.get_prices
   data:
-    start: "{{ today_at('00:00').isoformat() }}"
-    end: "{{ (today_at('00:00') + timedelta(days=2)).isoformat() }}"
+    start: '{{ today_at(''00:00'').isoformat() }}'
+    end: '{{ (today_at(''00:00'') + timedelta(days=2)).isoformat() }}'
   response_variable: tibber_response
 - variables:
-    target_today_ts: "{{ today_at(target_time_raw).timestamp() }}"
-    target_time_ts: >-
-      {% if now().timestamp() > target_today_ts %}
-        {{ (today_at(target_time_raw) + timedelta(days=1)).timestamp() }}
-      {% else %}
-        {{ target_today_ts }}
-      {% endif %}
-    prices: >-
-      {% if 'prices' in tibber_response and tibber_response.prices.keys() | length > 0 %}
-        {% set first_home = tibber_response.prices.keys() | first %}
-        {% if tibber_response.prices[first_home] is sequence %}
-          {% set ns = namespace(items=[]) %}
-          {% set current_ts = now().timestamp() %}
-          {% for p in tibber_response.prices[first_home] %}
-            {% set slot_ts = as_timestamp(p.start_time) %}
-            {% if slot_ts < (target_time_ts | float) and slot_ts >= (current_ts - 900) %}
-              {% set ns.items = ns.items + [p] %}
-            {% endif %}
-          {% endfor %}
-          {{ ns.items }}
-        {% else %}
-          {{ none }}
-        {% endif %}
-      {% else %}
-        {{ none }}
-      {% endif %}
-    current_soc: "{{ states(soc_sensor_entity) | float(0) }}"
-    needed_soc: "{{ (target_soc | float) - current_soc }}"
-    ac_limit_w: "{{ states(ac_limit_entity) | float(1200) }}"
-    total_capacity_wh: "{{ states(capacity_sensor_entity) | float(8064) }}"
-    soc_increase_per_slot: >-
-      {% if total_capacity_wh > 0 %}
-        {{ ((ac_limit_w * 0.25) / total_capacity_wh) * 100 }}
-      {% else %}
-        3.72
-      {% endif %}
-    slots_required: >-
-      {% if needed_soc <= 0 or soc_increase_per_slot <= 0 %}
-        0
-      {% else %}
-        {{ ((needed_soc / soc_increase_per_slot) | round(0, 'ceil')) | int }}
-      {% endif %}
-    slots_remaining_until_target: >-
-      {{ (((target_time_ts | float) - now().timestamp()) / 900) | round(0, 'ceil') | int }}
+    target_today_ts: '{{ today_at(target_time_raw).timestamp() }}'
+    target_time_ts: "{% if now().timestamp() > target_today_ts %}\n  {{ (today_at(target_time_raw)
+      + timedelta(days=1)).timestamp() }}\n{% else %}\n  {{ target_today_ts }}\n{%
+      endif %}"
+    prices: "{% if 'prices' in tibber_response and tibber_response.prices.keys() |
+      length > 0 %}\n  {% set first_home = tibber_response.prices.keys() | first %}\n
+      \ {% if tibber_response.prices[first_home] is sequence %}\n    {% set ns = namespace(items=[])
+      %}\n    {% set current_ts = now().timestamp() %}\n    {% for p in tibber_response.prices[first_home]
+      %}\n      {% set slot_ts = as_timestamp(p.start_time) %}\n      {% if slot_ts
+      < (target_time_ts | float) and slot_ts >= (current_ts - 900) %}\n        {%
+      set ns.items = ns.items + [p] %}\n      {% endif %}\n    {% endfor %}\n    {{
+      ns.items }}\n  {% else %}\n    {{ none }}\n  {% endif %}\n{% else %}\n  {{ none
+      }}\n{% endif %}"
+    current_soc: '{{ states(soc_sensor_entity) | float(0) }}'
+    needed_soc: '{{ (target_soc | float) - current_soc }}'
+    ac_limit_w: '{{ states(ac_limit_entity) | float(1200) }}'
+    total_capacity_wh: '{{ states(capacity_sensor_entity) | float(8064) }}'
+    soc_increase_per_slot: "{% if total_capacity_wh > 0 %}\n  {{ ((ac_limit_w * 0.25)
+      / total_capacity_wh) * 100 }}\n{% else %}\n  3.72\n{% endif %}"
+    slots_required: "{% if needed_soc <= 0 or soc_increase_per_slot <= 0 %}\n  0\n{%
+      else %}\n  {{ ((needed_soc / soc_increase_per_slot) | round(0, 'ceil')) | int
+      }}\n{% endif %}"
+    slots_remaining_until_target: '{{ (((target_time_ts | float) - now().timestamp())
+      / 900) | round(0, ''ceil'') | int }}'
     is_current_slot_cheap: >-
       {% if optimization_strategy == 'price_cap' %}
-        {% set current_time_str = now().strftime('%Y-%m-%dT%H:%M') %}
-        {% set current_slot = prices | selectattr('start_time', 'match', current_time_str[:16]) | first | default(none) %}
-        {{ current_slot is not none and (current_slot.price | float(1.0)) <= (price_cap | float(0.25)) }}
+        {% set current_ts = now().timestamp() %}
+        {% set ns = namespace(cheap=false) %}
+        {% if prices is sequence %}
+          {% for slot in prices %}
+            {% set slot_start = as_timestamp(slot.start_time) %}
+            {% if current_ts >= slot_start and current_ts < (slot_start + 900) %}
+              {% if (slot.price | float(1.0)) <= (price_cap | float(0.25)) %}
+                {% set ns.cheap = true %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.cheap }}
       {% else %}
         {% if slots_required > 0 %}
-          {% if slots_remaining_until_target <= slots_required %}
+          {% if slots_remaining_until_target > 0 and slots_remaining_until_target <= slots_required %}
             true
           {% elif not prices %}
             false
@@ -252,24 +279,26 @@ action:
           false
         {% endif %}
       {% endif %}
-    calculated_target_state: "{% if current_soc < (target_soc | float) and is_current_slot_cheap %}charge{% else %}smart{% endif %}"
-    current_mode: "{{ states(mode_select_entity) }}"
-    current_charge_switch: "{{ states(charge_switch_entity) }}"
+    calculated_target_state: '{% if current_soc < (target_soc | float) and is_current_slot_cheap
+      %}charge{% else %}smart{% endif %}'
+    current_mode: '{{ states(mode_select_entity) }}'
+    current_charge_switch: '{{ states(charge_switch_entity) }}'
 - choose:
   - conditions:
     - condition: template
-      value_template: "{{ calculated_target_state == 'charge' }}"
+      value_template: '{{ calculated_target_state == ''charge'' }}'
     sequence:
     - choose:
       - conditions:
         - condition: template
-          value_template: "{{ current_mode != 'backup' or current_charge_switch != 'on' }}"
+          value_template: '{{ current_mode != ''backup'' or current_charge_switch
+            != ''on'' }}'
         sequence:
         - service: select.select_option
           target:
             entity_id: !input solarbank_mode_select
           data:
-            option: "backup"
+            option: backup
         - delay: 00:00:02
         - service: switch.turn_on
           target:
@@ -277,25 +306,29 @@ action:
         - choose:
           - conditions:
             - condition: template
-              value_template: "{{ notify_device != none and 'on_charge_start' in notify_events }}"
+              value_template: '{{ notify_device != none and ''on_charge_start'' in
+                notify_events }}'
             sequence:
-            - service: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}
+            - service: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify
+                }}
               data:
-                title: "Anker Solix EMS"
-                message: "Grid charging initiated at {{ current_soc }}%. Target: {{ target_soc }}%."
+                title: Anker Solix EMS
+                message: 'Grid charging initiated at {{ current_soc }}%. Target: {{
+                  target_soc }}%.'
         - service: logbook.log
           data:
             name: Anker Solix Target SoC EMS
-            message: "Grid charging active: {{ current_soc }}% -> {{ target_soc }}%."
+            message: 'Grid charging active: {{ current_soc }}% -> {{ target_soc }}%.'
             entity_id: !input grid_charging_switch
   - conditions:
     - condition: template
-      value_template: "{{ calculated_target_state == 'smart' }}"
+      value_template: '{{ calculated_target_state == ''smart'' }}'
     sequence:
     - choose:
       - conditions:
         - condition: template
-          value_template: "{{ current_mode == 'backup' or current_charge_switch == 'on' }}"
+          value_template: '{{ current_mode == ''backup'' or current_charge_switch
+            == ''on'' }}'
         sequence:
         - service: switch.turn_off
           target:
@@ -304,48 +337,53 @@ action:
           target:
             entity_id: !input solarbank_mode_select
           data:
-            option: "{{ normal_smart_mode }}"
+            option: '{{ normal_smart_mode }}'
         - choose:
           - conditions:
             - condition: template
-              value_template: "{{ notify_device != none }}"
+              value_template: '{{ notify_device != none }}'
             sequence:
             - choose:
               - conditions:
                 - condition: template
-                  value_template: "{{ current_soc >= (target_soc | float) and 'on_target_reached' in notify_events }}"
+                  value_template: '{{ current_soc >= (target_soc | float) and ''on_target_reached''
+                    in notify_events }}'
                 sequence:
-                - service: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}
+                - service: notify.mobile_app_{{ device_attr(notify_device, 'name')
+                    | slugify }}
                   data:
-                    title: "Anker Solix EMS"
-                    message: >-
-                      Target SoC reached successfully! Battery is at {{ current_soc }}%.
-                      {% if run_mode == 'once' %}Automation will now self-deactivate.{% else %}⚠️ Note: Automation is in ALWAYS RUN mode and remains active for future slots.{% endif %}
+                    title: Anker Solix EMS
+                    message: 'Target SoC reached successfully! Battery is at {{ current_soc
+                      }}%. {% if run_mode == ''once'' %}Automation will now self-deactivate.{%
+                      else %}⚠️ Note: Automation is in ALWAYS RUN mode and remains
+                      active for future slots.{% endif %}'
               - conditions:
                 - condition: template
-                  value_template: "{{ slots_remaining_until_target <= 0 and 'on_target_time_passed' in notify_events }}"
+                  value_template: '{{ slots_remaining_until_target <= 0 and ''on_target_time_passed''
+                    in notify_events }}'
                 sequence:
-                - service: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}
+                - service: notify.mobile_app_{{ device_attr(notify_device, 'name')
+                    | slugify }}
                   data:
-                    title: "Anker Solix EMS"
-                    message: >-
-                      Target completion time passed. Battery is at {{ current_soc }}% (Target: {{ target_soc }}%).
-                      {% if run_mode == 'once' %}Automation will now self-deactivate.{% else %}⚠️ Note: System remains active in ALWAYS RUN mode.{% endif %}
+                    title: Anker Solix EMS
+                    message: 'Target completion time passed. Battery is at {{ current_soc
+                      }}% (Target: {{ target_soc }}%). {% if run_mode == ''once''
+                      %}Automation will now self-deactivate.{% else %}⚠️ Note: System
+                      remains active in ALWAYS RUN mode.{% endif %}'
         - service: logbook.log
           data:
             name: Anker Solix Target SoC EMS
-            message: "Target SoC reached or cheap slot passed. Restored normal mode: {{ normal_smart_mode }}."
+            message: 'Target SoC reached or cheap slot passed. Restored normal mode:
+              {{ normal_smart_mode }}.'
             entity_id: !input solarbank_mode_select
 - choose:
   - conditions:
     - condition: template
-      value_template: >-
-        {{ run_mode == 'once' and (
-          current_soc >= (target_soc | float) or 
-          (optimization_strategy == 'target_time' and slots_remaining_until_target <= 0) or
-          (optimization_strategy == 'price_cap' and not ignore_target_time and slots_remaining_until_target <= 0)
-        ) }}
+      value_template: "{{ run_mode == 'once' and (\n  current_soc >= (target_soc |
+        float) or \n  (optimization_strategy == 'target_time' and slots_remaining_until_target
+        <= 0) or\n  (optimization_strategy == 'price_cap' and not ignore_target_time
+        and slots_remaining_until_target <= 0)\n) }}"
     sequence:
     - service: automation.turn_off
       target:
-        entity_id: "{{ this.entity_id }}"
+        entity_id: '{{ this.entity_id }}'
